@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Presensi Digital</title>
+  <style>
+    body {
+      font-family: Arial;
+      padding: 20px;
+      background: #f4f4f4;
+    }
+    input, button {
+      padding: 10px;
+      margin: 5px 0;
+    }
+    table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+      background: white;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background: #333;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>📋 Presensi Digital Siswa</h2>
+
+  <label>Nama Siswa:</label><br>
+  <input type="text" id="nama" placeholder="Masukkan nama"><br>
+
+  <label>Batas Waktu (HH:MM):</label><br>
+  <input type="time" id="batasWaktu"><br>
+
+  <button onclick="presensi()">Presensi</button>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Nama</th>
+        <th>Waktu</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="tabelPresensi"></tbody>
+  </table>
+
+<script>
+  let dataPresensi = JSON.parse(localStorage.getItem("presensi")) || [];
+
+  function presensi() {
+    const nama = document.getElementById("nama").value;
+    const batas = document.getElementById("batasWaktu").value;
+
+    if (!nama || !batas) {
+      alert("Isi semua field!");
+      return;
+    }
+
+    const sekarang = new Date();
+    const waktu = sekarang.toLocaleTimeString();
+
+    const jamSekarang = sekarang.getHours() + ":" + sekarang.getMinutes();
+    
+    let status = (jamSekarang <= batas) ? "Tepat Waktu" : "Terlambat";
+
+    const data = {
+      nama,
+      waktu,
+      status
+    };
+
+    dataPresensi.push(data);
+    localStorage.setItem("presensi", JSON.stringify(dataPresensi));
+
+    tampilkanData();
+    document.getElementById("nama").value = "";
+  }
+
+  function tampilkanData() {
+    const tabel = document.getElementById("tabelPresensi");
+    tabel.innerHTML = "";
+
+    dataPresensi.forEach(item => {
+      tabel.innerHTML += `
+        <tr>
+          <td>${item.nama}</td>
+          <td>${item.waktu}</td>
+          <td>${item.status}</td>
+        </tr>
+      `;
+    });
+  }
+
+  tampilkanData();
+</script>
+
+</body>
+</html>
